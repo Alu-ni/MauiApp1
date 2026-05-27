@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiApp1.PageModels"
+             xmlns:models="clr-namespace:MauiApp1.Models"
+             x:Class="MauiApp1.Pages.LandingPage"
+             x:DataType="vm:LandingPageModel"
+             Title="Hotel Orders">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style TargetType="Button">
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Padding" Value="10" />
+                <Setter Property="Margin" Value="6,4" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid Padding="20" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <HorizontalStackLayout Grid.Row="0" VerticalOptions="Center" Spacing="10">
+            <Label Text="Welcome to Hotel Order Management" FontAttributes="Bold" FontSize="18" />
+            <Button Text="Home" Command="{Binding GoHomeCommand}" HorizontalOptions="EndAndExpand" />
+        </HorizontalStackLayout>
+
+        <Label Grid.Row="1" Text="Browse Menu" FontAttributes="Bold" />
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Menu list -->
+            <CollectionView ItemsSource="{Binding MenuItems}" SelectionMode="Single" SelectedItem="{Binding SelectedMenuItem}" Grid.Column="0">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Project"> <!-- reuse Project model for demo menu items -->
+                        <Frame Padding="10" Margin="6" HasShadow="True">
+                            <HorizontalStackLayout Spacing="12">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Description}" FontSize="12" />
+                                </VerticalStackLayout>
+                                <Button Text="Add" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LandingPageModel}}, Path=AddToOrderCommand}" CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Ordering & tracking -->
+            <StackLayout Grid.Column="1" Padding="6">
+                <Label Text="Your Order" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding CurrentOrder.Items}" HeightRequest="250">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:OrderItem">
+                            <HorizontalStackLayout>
+                                <Label Text="{Binding Title}" />
+                                <Label Text="{Binding Quantity, StringFormat='x{0}'}" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Button Text="Place Order" Command="{Binding PlaceOrderCommand}" IsEnabled="{Binding CurrentOrder.HasItems}" />
+
+                <BoxView HeightRequest="1" Color="LightGray" Margin="0,12" />
+                <Label Text="Order Tracking" FontAttributes="Bold" />
+                <Label Text="Status:" />
+                <Label Text="{Binding CurrentOrder.Status}" FontAttributes="Bold" />
+
+                <StackLayout Orientation="Vertical" BindableLayout.ItemsSource="{Binding CurrentOrder.Stages}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:OrderStage">
+                            <HorizontalStackLayout Spacing="8">
+                                <BoxView WidthRequest="12" HeightRequest="12" Color="{Binding Color}" />
+                                <Label Text="{Binding Name}" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </StackLayout>
+            </StackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>
